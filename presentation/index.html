@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MCMExplorer Presentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="deck-shell">
+      <header class="deck-header">
+        <div>
+          <p class="eyebrow">TAMS / UNT Bioinformatics Course Project</p>
+          <h1>MCMExplorer</h1>
+        </div>
+        <div class="deck-meta">
+          <span id="slide-counter">1 / 12</span>
+          <a href="../dashboard/index.html">Open Dashboard</a>
+        </div>
+      </header>
+
+      <main class="deck" id="deck">
+        <section class="slide is-active">
+          <div class="slide-grid hero-layout">
+            <div>
+              <p class="eyebrow">MCM Gene Family Analysis Dashboard</p>
+              <h2>Interactive analysis of the MCM2-MCM7 replicative helicase axis in tumor vs. normal RNA-seq.</h2>
+              <p class="lede">
+                This project combines a reproducible R pipeline with a browser dashboard
+                to study dysregulation of MCM family expression in TCGA kidney renal clear cell carcinoma.
+              </p>
+              <div class="chip-row">
+                <span class="chip">TCGA-KIRC</span>
+                <span class="chip">617 samples</span>
+                <span class="chip">recount3</span>
+                <span class="chip">DESeq2</span>
+              </div>
+            </div>
+            <div class="hero-card">
+              <h3>Study Snapshot</h3>
+              <div class="stat-list">
+                <div><span>Samples</span><strong>545 tumor / 72 normal</strong></div>
+                <div><span>Gene Set</span><strong>MCM2-MCM7</strong></div>
+                <div><span>Goal</span><strong>Expression, co-expression, module activity, pathways</strong></div>
+                <div><span>Deliverables</span><strong>Pipeline + dashboard + reproducible outputs</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide">
+          <div class="slide-grid two-col">
+            <div>
+              <p class="eyebrow">Biological Motivation</p>
+              <h2>Why the MCM family?</h2>
+              <ul class="bullet-list">
+                <li>MCM2-MCM7 forms the core eukaryotic replicative helicase required for origin licensing and DNA unwinding.</li>
+                <li>Tumors often reactivate proliferation programs and replication stress pathways, making MCM expression biologically informative.</li>
+                <li>Family-wide patterns can be more meaningful than any single gene because replication machinery is tightly coordinated.</li>
+                <li>The project asks whether tumor tissue shows increased MCM activity and altered network structure relative to normal tissue.</li>
+              </ul>
+            </div>
+            <div class="callout-panel">
+              <h3>Central Hypothesis</h3>
+              <p>
+                Tumor samples will show coordinated dysregulation of MCM family members,
+                higher MCM module scores, and enrichment of pathways related to proliferation,
+                immune remodeling, or altered tissue metabolism.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">Study Design</p>
+          <h2>Data source and analysis workflow</h2>
+          <div class="workflow">
+            <div class="workflow-step">
+              <strong>1. Data acquisition</strong>
+              <span>TCGA-KIRC gene-level RNA-seq from recount3</span>
+            </div>
+            <div class="workflow-step">
+              <strong>2. Preprocessing</strong>
+              <span>Phenotype filtering, low-count gene removal, size-factor normalization, VST</span>
+            </div>
+            <div class="workflow-step">
+              <strong>3. QC</strong>
+              <span>PCA, clustering, outlier flagging, covariate inspection</span>
+            </div>
+            <div class="workflow-step">
+              <strong>4. Differential expression</strong>
+              <span>DESeq2 tumor vs. normal model with MCM-specific highlighting</span>
+            </div>
+            <div class="workflow-step">
+              <strong>5. Systems-level follow-up</strong>
+              <span>Co-expression, module score, GO/KEGG ORA, GO GSEA</span>
+            </div>
+            <div class="workflow-step">
+              <strong>6. Dissemination</strong>
+              <span>Static dashboard for results exploration</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">Dataset</p>
+          <h2>Cohort summary</h2>
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span>Total samples</span>
+              <strong>617</strong>
+            </article>
+            <article class="metric-card">
+              <span>Tumor</span>
+              <strong>545</strong>
+            </article>
+            <article class="metric-card">
+              <span>Normal</span>
+              <strong>72</strong>
+            </article>
+            <article class="metric-card">
+              <span>Project</span>
+              <strong>TCGA-KIRC</strong>
+            </article>
+          </div>
+          <div class="note-block">
+            <p>
+              Inclusion rule: retain only samples with clear tumor or normal phenotype labels.
+              Ambiguous samples are excluded before modeling. Potential outliers were flagged during QC,
+              but the main analysis proceeds on the phenotype-filtered cohort.
+            </p>
+          </div>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">Quality Control</p>
+          <h2>Global expression structure separates phenotypes</h2>
+          <div class="figure-stack">
+            <img src="../outputs/pca_plot.png" alt="PCA plot" class="figure large-figure" />
+            <p class="figure-caption">
+              PCA of variance-stabilized counts shows the dominant expression structure after normalization.
+              This step checks whether tumor and normal tissues are distinguishable at the transcriptome level.
+            </p>
+          </div>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">Differential Expression</p>
+          <h2>MCM family dysregulation is selective rather than uniform</h2>
+          <div class="slide-grid two-col">
+            <div class="figure-stack">
+              <img src="../outputs/volcano_plot.png" alt="Volcano plot" class="figure" />
+            </div>
+            <div>
+              <table class="results-table">
+                <thead>
+                  <tr>
+                    <th>Gene</th>
+                    <th>log2FC</th>
+                    <th>padj</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>MCM5</td><td>1.13</td><td>3.37e-60</td></tr>
+                  <tr><td>MCM7</td><td>1.00</td><td>3.50e-47</td></tr>
+                  <tr><td>MCM2</td><td>0.70</td><td>3.11e-12</td></tr>
+                  <tr><td>MCM6</td><td>0.48</td><td>2.61e-11</td></tr>
+                  <tr><td>MCM3</td><td>-0.08</td><td>0.206</td></tr>
+                  <tr><td>MCM4</td><td>-0.15</td><td>0.144</td></tr>
+                </tbody>
+              </table>
+              <div class="takeaway">
+                <strong>Interpretation:</strong> MCM5, MCM7, MCM2, and MCM6 are significantly elevated in tumor,
+                while MCM3 and MCM4 are not significantly changed in this cohort.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">Family-Level View</p>
+          <h2>Fold-change visualization clarifies effect size and uncertainty</h2>
+          <div class="figure-stack">
+            <img src="../outputs/mcm_family_fc.png" alt="MCM fold-change plot" class="figure medium-figure" />
+            <p class="figure-caption">
+              The lollipop plot summarizes log2 fold changes with standard error bars,
+              making the strongest tumor-associated family members immediately visible.
+            </p>
+          </div>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">Co-expression</p>
+          <h2>Correlation structure shifts between tumor and normal tissue</h2>
+          <div class="slide-grid two-col">
+            <div class="figure-stack">
+              <img src="../outputs/corr_heatmap_tumor.png" alt="Tumor heatmap" class="figure" />
+              <p class="figure-caption">Tumor network</p>
+            </div>
+            <div class="figure-stack">
+              <img src="../outputs/corr_heatmap_normal.png" alt="Normal heatmap" class="figure" />
+              <p class="figure-caption">Normal network</p>
+            </div>
+          </div>
+          <div class="takeaway">
+            <strong>Notable pairwise shifts:</strong> MCM6-MCM4 (<code>p = 6.13e-10</code>), MCM6-MCM3 (<code>p = 2.74e-9</code>),
+            and MCM6-MCM2 (<code>p = 1.31e-5</code>) differ strongly between groups.
+          </div>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">Module Score</p>
+          <h2>Tumors show higher aggregate MCM activity</h2>
+          <div class="slide-grid two-col">
+            <div class="figure-stack">
+              <img src="../outputs/mcm_module_score.png" alt="Module score plot" class="figure" />
+            </div>
+            <div class="callout-panel">
+              <h3>Summary</h3>
+              <div class="stat-list">
+                <div><span>Normal median</span><strong>-0.497</strong></div>
+                <div><span>Tumor median</span><strong>0.034</strong></div>
+                <div><span>Wilcoxon p-value</span><strong>1.49e-10</strong></div>
+              </div>
+              <p>
+                A six-gene z-scored module score compresses family-level expression into a single interpretable metric.
+                The tumor group shows significantly elevated module activity.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">Pathway Enrichment</p>
+          <h2>Transcriptome-wide changes point to adhesion, chemotaxis, immune programs, and metabolic rewiring</h2>
+          <div class="slide-grid two-col">
+            <div class="figure-stack">
+              <img src="../outputs/pathway_dotplot.png" alt="Pathway dotplot" class="figure" />
+            </div>
+            <div>
+              <div class="subpanel">
+                <h3>GO over-representation highlights</h3>
+                <ul class="bullet-list compact">
+                  <li>Cell-cell adhesion via plasma-membrane adhesion molecules</li>
+                  <li>Taxis / chemotaxis</li>
+                  <li>Leukocyte mediated immunity</li>
+                  <li>Acute inflammatory response</li>
+                </ul>
+              </div>
+              <div class="subpanel">
+                <h3>GSEA pattern highlights</h3>
+                <ul class="bullet-list compact">
+                  <li>Negative NES: fatty acid catabolism and aerobic electron transport chain</li>
+                  <li>Positive NES: leukocyte / lymphocyte proliferation programs</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">Application Layer</p>
+          <h2>The dashboard turns outputs into an explorable results interface</h2>
+          <div class="slide-grid two-col">
+            <div>
+              <ul class="bullet-list">
+                <li>Single-page dashboard with sticky navigation and section-based downloads.</li>
+                <li>Sortable, filterable tables for MCM results, Fisher z-tests, and pathway outputs.</li>
+                <li>Static architecture means it can run locally without a build step.</li>
+                <li>Designed for scientific communication, not just analysis execution.</li>
+              </ul>
+            </div>
+            <div class="callout-panel">
+              <h3>Why this matters</h3>
+              <p>
+                The dashboard closes the loop between computation and interpretation,
+                making the project more reproducible, easier to demo, and more useful to collaborators.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">Limitations</p>
+          <h2>What this study does and does not establish</h2>
+          <ul class="bullet-list">
+            <li>This is a retrospective transcriptomic analysis, so it identifies association rather than causation.</li>
+            <li>TCGA normal samples are fewer than tumor samples, which can affect variance estimates and power symmetry.</li>
+            <li>Bulk RNA-seq mixes tumor, stromal, and immune compartments, so pathway shifts may reflect cellular composition changes.</li>
+            <li>MCM dysregulation does not automatically imply direct helicase dependency without orthogonal validation.</li>
+          </ul>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">Conclusion</p>
+          <h2>MCMExplorer supports a tumor-associated shift in MCM program activity in TCGA-KIRC</h2>
+          <div class="slide-grid two-col">
+            <div>
+              <ul class="bullet-list">
+                <li>Several MCM family members are significantly upregulated in tumor tissue.</li>
+                <li>The combined MCM module score is strongly elevated in tumors.</li>
+                <li>Co-expression relationships are remodeled between tumor and normal groups.</li>
+                <li>Enrichment results suggest immune and adhesion changes alongside metabolic differences.</li>
+              </ul>
+            </div>
+            <div class="callout-panel">
+              <h3>Next steps</h3>
+              <p>
+                Extend the workflow to other TCGA cohorts, integrate survival or clinical covariates,
+                and test whether MCM patterns track subtype, stage, or therapeutic vulnerability.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide">
+          <p class="eyebrow">References</p>
+          <h2>Methods and resource citations</h2>
+          <ul class="reference-list">
+            <li>Collado-Torres L, Nellore A, Kammers K, et al. Reproducible RNA-seq analysis using recount2. Nature Biotechnology. 2017.</li>
+            <li>Love MI, Huber W, Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. Genome Biology. 2014.</li>
+            <li>Yu G, Wang LG, Han Y, He QY. clusterProfiler: an R package for comparing biological themes among gene clusters. OMICS. 2012.</li>
+            <li>Project files: analysis pipeline, outputs, dashboard, and this presentation are all included in the MCMExplorer repository.</li>
+          </ul>
+          <p class="closing-line">Thank you.</p>
+        </section>
+      </main>
+
+      <footer class="deck-footer">
+        <button id="prev-btn" class="nav-button" type="button">Previous</button>
+        <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+        <button id="next-btn" class="nav-button" type="button">Next</button>
+      </footer>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

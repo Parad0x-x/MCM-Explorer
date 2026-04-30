@@ -1,0 +1,349 @@
+:root {
+  --bg: #071018;
+  --panel: rgba(13, 20, 30, 0.92);
+  --panel-soft: rgba(18, 29, 43, 0.88);
+  --border: rgba(0, 245, 212, 0.22);
+  --text: #e8f1f5;
+  --muted: #94a9bb;
+  --accent: #00f5d4;
+  --accent-soft: rgba(0, 245, 212, 0.1);
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top left, rgba(0, 245, 212, 0.09), transparent 30%),
+    linear-gradient(180deg, #071018 0%, #0b1520 46%, #071018 100%);
+  color: var(--text);
+  font-family: "IBM Plex Sans", sans-serif;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 100% 4px, 4px 100%;
+  opacity: 0.08;
+}
+
+.deck-shell {
+  width: min(1400px, calc(100vw - 2rem));
+  margin: 0 auto;
+  padding: 1rem 0 1.5rem;
+}
+
+.deck-header,
+.deck-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.deck-header {
+  margin-bottom: 1rem;
+}
+
+.deck-footer {
+  margin-top: 1rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.4rem;
+  color: var(--accent);
+  font-family: "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 0.72rem;
+}
+
+h1,
+h2,
+h3,
+th {
+  font-family: "JetBrains Mono", monospace;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.8rem, 4vw, 3.1rem);
+  line-height: 1.05;
+  max-width: 17ch;
+}
+
+h3 {
+  margin: 0 0 0.8rem;
+  font-size: 1rem;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.deck-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--muted);
+}
+
+.deck {
+  position: relative;
+  min-height: 78vh;
+}
+
+.slide {
+  display: none;
+  min-height: 78vh;
+  padding: clamp(1.2rem, 2vw, 2rem);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.slide.is-active {
+  display: block;
+}
+
+.slide-grid {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.hero-layout,
+.two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lede {
+  max-width: 48rem;
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 1.05rem;
+}
+
+.hero-card,
+.callout-panel,
+.metric-card,
+.subpanel,
+.note-block {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  background: var(--panel-soft);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.chip {
+  border: 1px solid var(--border);
+  background: var(--accent-soft);
+  padding: 0.45rem 0.7rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8rem;
+}
+
+.stat-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.stat-list div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.stat-list span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.stat-list strong {
+  font-size: 1.05rem;
+}
+
+.bullet-list,
+.reference-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.6;
+}
+
+.bullet-list li + li,
+.reference-list li + li {
+  margin-top: 0.65rem;
+}
+
+.bullet-list.compact li + li {
+  margin-top: 0.45rem;
+}
+
+.workflow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.workflow-step {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem;
+  border-left: 2px solid var(--accent);
+  background: var(--panel-soft);
+}
+
+.workflow-step span {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.metric-card span {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+
+.metric-card strong {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.figure-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.figure {
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #fff;
+}
+
+.figure.large-figure {
+  max-height: 62vh;
+  object-fit: contain;
+}
+
+.figure.medium-figure {
+  max-height: 58vh;
+  object-fit: contain;
+}
+
+.figure-caption {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+  background: var(--panel-soft);
+}
+
+.results-table th,
+.results-table td {
+  padding: 0.7rem 0.8rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  text-align: left;
+}
+
+.results-table th {
+  color: var(--accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+.takeaway,
+.closing-line {
+  margin-top: 1rem;
+}
+
+.takeaway {
+  padding: 0.95rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: rgba(255, 255, 255, 0.03);
+  line-height: 1.6;
+}
+
+.subpanel + .subpanel {
+  margin-top: 1rem;
+}
+
+.nav-button {
+  appearance: none;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  padding: 0.8rem 1.1rem;
+  font-family: "JetBrains Mono", monospace;
+  cursor: pointer;
+}
+
+.nav-button:hover,
+.nav-button:focus-visible {
+  background: var(--accent);
+  color: #06202a;
+}
+
+.progress-track {
+  flex: 1;
+  height: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.progress-bar {
+  height: 100%;
+  width: 8%;
+  background: linear-gradient(90deg, #00f5d4, #76ffe9);
+}
+
+.closing-line {
+  font-family: "JetBrains Mono", monospace;
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+@media (max-width: 980px) {
+  .hero-layout,
+  .two-col,
+  .workflow,
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .slide {
+    min-height: auto;
+  }
+}

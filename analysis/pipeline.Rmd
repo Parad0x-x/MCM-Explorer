@@ -1,0 +1,27 @@
+---
+title: "MCMExplorer Analysis Pipeline"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+params:
+  run_pipeline: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE)
+```
+
+# Overview
+
+This report wraps the reproducible `pipeline.R` workflow used for MCM2-MCM7
+analysis in paired tumor-normal TCGA RNA-seq cohorts from recount2.
+
+```{r run-pipeline, eval=params$run_pipeline}
+input_dir <- dirname(normalizePath(knitr::current_input(dir = TRUE)))
+project_root <- normalizePath(file.path(input_dir, ".."))
+old_wd <- getwd()
+setwd(project_root)
+on.exit(setwd(old_wd), add = TRUE)
+source(file.path("analysis", "pipeline.R"))
+```

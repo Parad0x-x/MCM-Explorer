@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MCMExplorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="noise-overlay" aria-hidden="true"></div>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Tumor vs. Normal Transcriptomics</p>
+        <h1>MCMExplorer</h1>
+      </div>
+      <nav class="nav">
+        <a href="#overview">Overview</a>
+        <a href="#qc">QC</a>
+        <a href="#de">Differential Expression</a>
+        <a href="#coexpression">Co-expression</a>
+        <a href="#module-score">Module Score</a>
+        <a href="#pathways">Pathways</a>
+        <a href="#methods">Methods</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="hero-kicker">Recount resource / TCGA gene family dashboard</p>
+          <h2>Interactive analysis of the MCM2-MCM7 replicative helicase axis.</h2>
+          <p>
+            This dashboard links RNA-seq differential expression, co-expression,
+            module scoring, and pathway enrichment into a single inspection
+            surface for tumor-normal comparisons.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="load-local" class="outline-button">Select Outputs Folder</button>
+          <p id="load-hint" class="microcopy">
+            Local mode: use this when opening via <code>file://</code>.
+          </p>
+        </div>
+      </section>
+
+      <section id="overview" class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-tag">01</p>
+            <h3>Overview</h3>
+          </div>
+          <button class="download-button" data-download="dataset_summary.csv">Download Results</button>
+        </div>
+        <div class="grid two-up">
+          <article class="card">
+            <h4>Gene Family Context</h4>
+            <p>
+              MCM2-MCM7 forms the core eukaryotic replicative helicase. Elevated
+              family-wide expression in tumors is often consistent with increased
+              proliferative demand and replication licensing dysregulation.
+            </p>
+          </article>
+          <article class="card summary-card">
+            <h4>Dataset Summary</h4>
+            <div id="dataset-summary" class="stat-grid loading"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="qc" class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-tag">02</p>
+            <h3>QC</h3>
+          </div>
+          <button class="download-button" data-download="metadata.csv">Download Results</button>
+        </div>
+        <div class="grid two-up">
+          <article class="card">
+            <h4>PCA</h4>
+            <div class="image-frame">
+              <div class="skeleton"></div>
+              <img data-output="pca_plot.png" alt="PCA plot" />
+            </div>
+          </article>
+          <article class="card">
+            <h4>Sample Breakdown</h4>
+            <div id="sample-breakdown"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="de" class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-tag">03</p>
+            <h3>Differential Expression</h3>
+          </div>
+          <button class="download-button" data-download="mcm_family_results.csv">Download Results</button>
+        </div>
+        <article class="card">
+          <h4>Volcano Plot</h4>
+          <div class="image-frame wide">
+            <div class="skeleton"></div>
+            <img data-output="volcano_plot.png" alt="Volcano plot" />
+          </div>
+        </article>
+        <article class="card">
+          <h4>MCM Family Fold Change</h4>
+          <div class="image-frame">
+            <div class="skeleton"></div>
+            <img data-output="mcm_family_fc.png" alt="MCM family fold-change lollipop plot" />
+          </div>
+        </article>
+        <article class="card">
+          <div class="table-header">
+            <h4>MCM Family Results</h4>
+            <input id="mcm-filter" class="table-filter" type="search" placeholder="Filter genes..." />
+          </div>
+          <div id="mcm-table"></div>
+        </article>
+      </section>
+
+      <section id="coexpression" class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-tag">04</p>
+            <h3>Co-expression</h3>
+          </div>
+          <button class="download-button" data-download="fisher_z_results.csv">Download Results</button>
+        </div>
+        <div class="grid two-up">
+          <article class="card">
+            <h4>Tumor Correlation Heatmap</h4>
+            <div class="image-frame">
+              <div class="skeleton"></div>
+              <img data-output="corr_heatmap_tumor.png" alt="Tumor correlation heatmap" />
+            </div>
+          </article>
+          <article class="card">
+            <h4>Normal Correlation Heatmap</h4>
+            <div class="image-frame">
+              <div class="skeleton"></div>
+              <img data-output="corr_heatmap_normal.png" alt="Normal correlation heatmap" />
+            </div>
+          </article>
+        </div>
+        <article class="card">
+          <div class="table-header">
+            <h4>Fisher z-test Comparison</h4>
+            <input id="fisher-filter" class="table-filter" type="search" placeholder="Filter gene pairs..." />
+          </div>
+          <div id="fisher-table"></div>
+        </article>
+      </section>
+
+      <section id="module-score" class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-tag">05</p>
+            <h3>Module Score</h3>
+          </div>
+          <button class="download-button" data-download="module_scores.csv">Download Results</button>
+        </div>
+        <div class="grid two-up">
+          <article class="card">
+            <h4>Module Score Distribution</h4>
+            <div class="image-frame">
+              <div class="skeleton"></div>
+              <img data-output="mcm_module_score.png" alt="Module score boxplot" />
+            </div>
+          </article>
+          <article class="card">
+            <h4>Summary Statistics</h4>
+            <div id="module-summary" class="stat-grid loading"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="pathways" class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-tag">06</p>
+            <h3>Pathway Enrichment</h3>
+          </div>
+          <button class="download-button" data-download="gsea_results.csv">Download Results</button>
+        </div>
+        <article class="card">
+          <h4>Top Enriched Terms</h4>
+          <div class="image-frame wide">
+            <div class="skeleton"></div>
+            <img data-output="pathway_dotplot.png" alt="Pathway enrichment dotplot" />
+          </div>
+        </article>
+        <article class="card">
+          <div class="table-header">
+            <h4>GSEA Results</h4>
+            <input id="gsea-filter" class="table-filter" type="search" placeholder="Filter pathways..." />
+          </div>
+          <div id="gsea-table"></div>
+        </article>
+      </section>
+
+      <footer id="methods" class="panel footer-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-tag">07</p>
+            <h3>Methods &amp; Reproducibility</h3>
+          </div>
+          <button class="download-button" data-download="sessionInfo.txt">Download Results</button>
+        </div>
+        <div class="grid two-up">
+          <article class="card">
+            <h4>Software Versions</h4>
+            <pre id="session-info" class="session-block">Loading session information...</pre>
+          </article>
+          <article class="card">
+            <h4>Citations</h4>
+            <p>Collado-Torres L, Nellore A, Kammers K, et al. Reproducible RNA-seq analysis using recount2. Nat Biotechnol. 2017.</p>
+            <p>Love MI, Huber W, Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. Genome Biol. 2014.</p>
+            <p>Yu G, Wang LG, Han Y, He QY. clusterProfiler: an R package for comparing biological themes among gene clusters. OMICS. 2012.</p>
+            <p>Code repository: <span class="placeholder-link">add GitHub URL</span></p>
+          </article>
+        </div>
+      </footer>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
