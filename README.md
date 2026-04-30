@@ -1,12 +1,22 @@
 # MCMExplorer
 
-MCMExplorer is a full-stack bioinformatics course project for analysis of the
-MCM2-MCM7 gene family in tumor versus normal RNA-seq cohorts from the recount
-resource and TCGA. The repository combines a reproducible R pipeline for
-differential expression and pathway analysis with a static browser dashboard for
-interactive inspection of outputs.
+MCMExplorer is a bioinformatics project for analysis of the **MCM2-MCM7 gene
+family** in **tumor versus normal RNA-seq data** from **TCGA-KIRC** using the
+**recount3** resource. The repository combines a reproducible R pipeline with a
+static results dashboard and presentation materials for course-ready scientific
+communication.
 
-## Project Structure
+## Highlights
+
+- Matched tumor-normal transcriptomic analysis in **TCGA-KIRC**
+- Reproducible **R / Bioconductor** workflow built around **DESeq2**
+- Family-level analysis of **MCM2-MCM7** differential expression
+- Tumor vs. normal **co-expression** comparison with Fisher z-tests
+- **MCM module score** per sample using z-normalized VST expression
+- **GO / KEGG enrichment** and **GSEA** for transcriptome-wide interpretation
+- Static **dashboard**, **presentation deck**, and **speaker script**
+
+## Repository Structure
 
 ```text
 mcm-explorer/
@@ -19,68 +29,97 @@ mcm-explorer/
 │   ├── index.html
 │   └── style.css
 ├── outputs/
+├── presentation/
 └── README.md
 ```
 
 ## Scientific Overview
 
-The MCM2-MCM7 complex forms the core replicative helicase that licenses and
-unwinds DNA replication origins. In solid tumors, elevated expression of this
-family is frequently associated with proliferative pressure, cell-cycle
-reactivation, and replication stress. This workflow is structured to test that
-hypothesis in a matched tumor-normal TCGA cohort by integrating:
+The **MCM2-MCM7 complex** forms the core replicative helicase required for DNA
+replication origin licensing and unwinding. Because tumor cells frequently show
+increased proliferation and replication stress, MCM-family expression can serve
+as a useful readout of cell-cycle dysregulation.
 
-- cohort-level quality control and normalization
-- genome-wide differential expression with explicit MCM family highlighting
-- family-restricted co-expression changes between tumor and normal tissue
-- a six-gene MCM module score per sample
-- enrichment analysis over significant and ranked transcriptome-wide changes
+This project tests whether tumor tissue shows:
 
-Expected biological behavior in proliferative tumors is coordinated upregulation
-of MCM family members in tumor tissue, elevated module scores, and enrichment of
-DNA replication, cell-cycle, and mitotic pathways.
+- increased MCM-family expression
+- altered MCM-family co-expression structure
+- elevated aggregate MCM module activity
+- broader pathway shifts consistent with tumor-associated biology
 
-## Running the Analysis Pipeline
+## Main Results From the Included Run
 
-1. Start R in the project root: `/Users/nikhilsrinivas/Documents/Playground/mcm-explorer`
-2. Run the pipeline:
+Analysis of **617 TCGA-KIRC samples**:
+
+- **545 tumor**
+- **72 normal**
+
+Key findings:
+
+- **MCM5, MCM7, MCM2, and MCM6** were significantly upregulated in tumor
+- the **MCM module score** was significantly higher in tumor samples
+- several MCM gene-pair correlations differed between tumor and normal tissue
+- enrichment results highlighted immune, adhesion, chemotaxis, and metabolic
+  pathway differences
+
+## Running the Analysis
+
+From the project root:
 
 ```r
 source("analysis/pipeline.R")
 ```
 
-3. Optional: render the report wrapper:
+Optional report rendering:
 
 ```r
 rmarkdown::render("analysis/pipeline.Rmd")
 ```
 
-The pipeline will install missing CRAN and Bioconductor dependencies, download a
-matched TCGA cohort through the current `recount3` Bioconductor interface, and
-write all figures and tables to the `outputs/` directory.
+The pipeline:
 
-## Dashboard Usage
+- installs missing CRAN and Bioconductor dependencies
+- downloads TCGA-KIRC data through `recount3`
+- performs normalization, QC, DE analysis, co-expression analysis, module
+  scoring, and enrichment analysis
+- writes figures and tables to `outputs/`
 
-Open [/Users/nikhilsrinivas/Documents/Playground/mcm-explorer/dashboard/index.html](/Users/nikhilsrinivas/Documents/Playground/mcm-explorer/dashboard/index.html)
-directly or serve the repository root with:
+## Dashboard
+
+The dashboard lives in [dashboard/index.html](dashboard/index.html).
+
+To serve locally:
 
 ```bash
-python -m http.server
+python3 -m http.server 8000
 ```
 
-Then navigate to `http://localhost:8000/mcm-explorer/dashboard/`.
+Then open:
 
-Notes:
+```text
+http://127.0.0.1:8000/dashboard/
+```
 
-- In HTTP mode, the dashboard loads `../outputs/*` automatically.
-- In `file://` mode, some browsers block CSV reads from disk. The dashboard
-  therefore includes a `Select Outputs Folder` action that uses the File System
-  Access API when available.
-- The dashboard is static and does not require Node.js or a build step.
+Features:
+
+- sticky section navigation
+- sortable and filterable result tables
+- embedded analysis figures
+- per-section result downloads
+- local-file compatibility fallback
+
+## Presentation Materials
+
+The repository includes:
+
+- browser presentation in [presentation/index.html](presentation/index.html)
+- PowerPoint deck in `presentation/MCMExplorer_Presentation.pptx`
+- speaker notes in `presentation/speaker_notes.md`
+- full talk track in `presentation/presentation_script.md`
 
 ## Outputs
 
-After a successful run, the `outputs/` directory should contain:
+Representative outputs include:
 
 - `de_results.csv`
 - `mcm_family_results.csv`
@@ -90,22 +129,17 @@ After a successful run, the `outputs/` directory should contain:
 - `module_scores.csv`
 - `module_score_summary.csv`
 - `gsea_results.csv`
-- `metadata.csv`
-- `dataset_summary.csv`
-- `sessionInfo.txt`
+- `go_enrichment_results.csv`
+- `kegg_enrichment_results.csv`
 - `pca_plot.png`
-- `hierarchical_clustering.png`
 - `volcano_plot.png`
 - `mcm_family_fc.png`
-- `corr_heatmaps.png`
 - `corr_heatmap_tumor.png`
 - `corr_heatmap_normal.png`
 - `mcm_module_score.png`
 - `pathway_dotplot.png`
 
-## Dependencies
-
-Primary R packages:
+## Core Dependencies
 
 - `recount3`
 - `DESeq2`
@@ -114,14 +148,19 @@ Primary R packages:
 - `enrichplot`
 - `ggplot2`
 - `pheatmap`
-- `patchwork`
 - `dplyr`
 - `readr`
 - `rmarkdown`
 
-## Notes on Reproducibility
+## Reproducibility
 
-The pipeline sets `set.seed(42)`, exports `sessionInfo()`, and comments each
-major analytical step with the biological rationale for the transformation or
-statistical test. Figures are saved at 300 dpi with explicit dimensions to
-support course-report and poster use.
+The pipeline:
+
+- sets `set.seed(42)`
+- exports `sessionInfo()`
+- documents the biological rationale for each major analysis block
+- saves publication-quality figures at explicit dimensions and 300 dpi
+
+## License
+
+This repository is released under the **MIT License**. See [LICENSE](LICENSE).
