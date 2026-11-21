@@ -196,6 +196,8 @@ function splitCsvLine(line) {
 function formatNumber(value, digits = 3) {
   const number = Number(value);
   if (Number.isNaN(number)) return value || "NA";
+  // Tiny p-values would otherwise all render as 0.0000.
+  if (number !== 0 && Math.abs(number) < 10 ** -digits) return number.toExponential(2);
   return number.toFixed(digits);
 }
 
@@ -290,12 +292,14 @@ async function renderFisherTable() {
     { key: "r_normal", label: "r_normal", numeric: true },
     { key: "z_stat", label: "z_stat", numeric: true },
     { key: "p_value", label: "p_value", numeric: true },
+    { key: "p_adj", label: "p_adj (BH)", numeric: true },
   ], {
     formatters: {
       r_tumor: (value) => formatNumber(value),
       r_normal: (value) => formatNumber(value),
       z_stat: (value) => formatNumber(value),
       p_value: (value) => formatNumber(value, 4),
+      p_adj: (value) => formatNumber(value, 4),
     },
   });
   enableSorting("fisher-table");
@@ -314,6 +318,9 @@ async function renderModuleSummary() {
     { label: `${row.phenotype} N`, value: row.n },
   ]));
   stats.push({ label: "Wilcoxon p", value: formatNumber(pValue, 4) });
+  if (rows[0].paired_wilcoxon_p_value) {
+    stats.push({ label: `Paired p (${rows[0].n_pairs} pairs)`, value: formatNumber(rows[0].paired_wilcoxon_p_value, 4) });
+  }
 
   renderStats(document.getElementById("module-summary"), stats);
 }
