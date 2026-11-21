@@ -33,7 +33,7 @@
 ## Slide 6 - Differential Expression
 
 - Focus on the four significantly upregulated genes: MCM5, MCM7, MCM2, MCM6.
-- Mention that MCM3 and MCM4 were not significant in this run, which is an interesting nuance.
+- Mention that MCM3 was unchanged and MCM4 was slightly lower in tumor, which is an interesting nuance.
 - Emphasize that the family is not behaving as a perfectly uniform block.
 
 ## Slide 7 - Family Fold Change
@@ -51,7 +51,7 @@
 ## Slide 9 - Module Score
 
 - Define the module score as the mean of z-normalized VST expression across the six genes.
-- Point out the strong Wilcoxon significance and the shift in tumor median.
+- Point out the strong Wilcoxon significance, the shift in tumor median, and that the matched-pair test agrees.
 - Explain why a summary score is useful for cohort-level comparison.
 
 ## Slide 10 - Pathways

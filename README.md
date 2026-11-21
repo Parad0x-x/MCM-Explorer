@@ -49,18 +49,23 @@ This project tests whether tumor tissue shows:
 
 ## Main Results From the Included Run
 
-Analysis of **617 TCGA-KIRC samples**:
+Analysis of **605 TCGA-KIRC samples** (one per patient and tissue type):
 
-- **545 tumor**
-- **72 normal**
+- **533 tumor**
+- **72 normal**, each matched to a tumor from the same patient
+
+Differential expression is tested within those **72 matched pairs**.
 
 Key findings:
 
-- **MCM5, MCM7, MCM2, and MCM6** were significantly upregulated in tumor
-- the **MCM module score** was significantly higher in tumor samples
+- **MCM5, MCM7, MCM2, and MCM6** were significantly upregulated in tumor;
+  **MCM4** was modestly lower (log2FC -0.31) and **MCM3** was unchanged
+- the **MCM module score** was significantly higher in tumor samples, including
+  within matched pairs (paired Wilcoxon p = 1.7e-9)
 - several MCM gene-pair correlations differed between tumor and normal tissue
-- enrichment results highlighted immune, adhesion, chemotaxis, and metabolic
-  pathway differences
+  (Fisher z-test, BH-adjusted)
+- enrichment results highlighted immune activation and chemotaxis (up) and
+  fatty acid oxidation and TCA cycle (down)
 
 ## Running the Analysis
 
@@ -79,8 +84,10 @@ rmarkdown::render("analysis/pipeline.Rmd")
 The pipeline:
 
 - installs missing CRAN and Bioconductor dependencies
-- downloads TCGA-KIRC data through `recount3`
-- performs normalization, QC, DE analysis, co-expression analysis, module
+- downloads TCGA-KIRC data through `recount3` (cached in `data/`) and converts
+  its base-pair coverage to read counts with `compute_read_counts()`
+- keeps one sample per patient and tissue type
+- performs normalization, QC, paired DE analysis (`~ patient + phenotype`), co-expression analysis, module
   scoring, and enrichment analysis
 - writes figures and tables to `outputs/`
 
@@ -113,7 +120,7 @@ Features:
 The repository includes:
 
 - browser presentation in [presentation/index.html](presentation/index.html)
-- PowerPoint deck in `presentation/MCMExplorer_Presentation.pptx`
+- PowerPoint deck, generated with `python presentation/generate_pptx.py`
 - speaker notes in `presentation/speaker_notes.md`
 - full talk track in `presentation/presentation_script.md`
 

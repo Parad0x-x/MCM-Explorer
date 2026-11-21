@@ -37,7 +37,7 @@
               </p>
               <div class="chip-row">
                 <span class="chip">TCGA-KIRC</span>
-                <span class="chip">617 samples</span>
+                <span class="chip">605 samples</span>
                 <span class="chip">recount3</span>
                 <span class="chip">DESeq2</span>
               </div>
@@ -45,7 +45,7 @@
             <div class="hero-card">
               <h3>Study Snapshot</h3>
               <div class="stat-list">
-                <div><span>Samples</span><strong>545 tumor / 72 normal</strong></div>
+                <div><span>Samples</span><strong>533 tumor / 72 normal (72 matched pairs)</strong></div>
                 <div><span>Gene Set</span><strong>MCM2-MCM7</strong></div>
                 <div><span>Goal</span><strong>Expression, co-expression, module activity, pathways</strong></div>
                 <div><span>Deliverables</span><strong>Pipeline + dashboard + reproducible outputs</strong></div>
@@ -114,11 +114,11 @@
           <div class="metric-grid">
             <article class="metric-card">
               <span>Total samples</span>
-              <strong>617</strong>
+              <strong>605</strong>
             </article>
             <article class="metric-card">
               <span>Tumor</span>
-              <strong>545</strong>
+              <strong>533</strong>
             </article>
             <article class="metric-card">
               <span>Normal</span>
@@ -167,17 +167,17 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td>MCM5</td><td>1.13</td><td>3.37e-60</td></tr>
-                  <tr><td>MCM7</td><td>1.00</td><td>3.50e-47</td></tr>
-                  <tr><td>MCM2</td><td>0.70</td><td>3.11e-12</td></tr>
-                  <tr><td>MCM6</td><td>0.48</td><td>2.61e-11</td></tr>
-                  <tr><td>MCM3</td><td>-0.08</td><td>0.206</td></tr>
-                  <tr><td>MCM4</td><td>-0.15</td><td>0.144</td></tr>
+                  <tr><td>MCM5</td><td>1.09</td><td>6.23e-38</td></tr>
+                  <tr><td>MCM7</td><td>0.92</td><td>9.57e-34</td></tr>
+                  <tr><td>MCM2</td><td>0.61</td><td>3.13e-10</td></tr>
+                  <tr><td>MCM6</td><td>0.48</td><td>2.48e-12</td></tr>
+                  <tr><td>MCM3</td><td>-0.05</td><td>0.486</td></tr>
+                  <tr><td>MCM4</td><td>-0.31</td><td>2.91e-5</td></tr>
                 </tbody>
               </table>
               <div class="takeaway">
                 <strong>Interpretation:</strong> MCM5, MCM7, MCM2, and MCM6 are significantly elevated in tumor,
-                while MCM3 and MCM4 are not significantly changed in this cohort.
+                MCM4 is modestly lower, and MCM3 is unchanged (paired test, 72 patients).
               </div>
             </div>
           </div>
@@ -209,8 +209,8 @@
             </div>
           </div>
           <div class="takeaway">
-            <strong>Notable pairwise shifts:</strong> MCM6-MCM4 (<code>p = 6.13e-10</code>), MCM6-MCM3 (<code>p = 2.74e-9</code>),
-            and MCM6-MCM2 (<code>p = 1.31e-5</code>) differ strongly between groups.
+            <strong>Notable pairwise shifts:</strong> MCM6-MCM4 (<code>FDR = 2.3e-9</code>), MCM6-MCM3 (<code>FDR = 3.1e-8</code>),
+            and MCM6-MCM2 (<code>FDR = 4.7e-5</code>) gain correlation in tumor, while MCM2-MCM7 loses it (<code>FDR = 6.6e-7</code>).
           </div>
         </section>
 
@@ -224,9 +224,10 @@
             <div class="callout-panel">
               <h3>Summary</h3>
               <div class="stat-list">
-                <div><span>Normal median</span><strong>-0.497</strong></div>
-                <div><span>Tumor median</span><strong>0.034</strong></div>
-                <div><span>Wilcoxon p-value</span><strong>1.49e-10</strong></div>
+                <div><span>Normal median</span><strong>-0.504</strong></div>
+                <div><span>Tumor median</span><strong>0.031</strong></div>
+                <div><span>Wilcoxon p-value</span><strong>1.21e-10</strong></div>
+                <div><span>Paired p (72 pairs)</span><strong>1.70e-9</strong></div>
               </div>
               <p>
                 A six-gene z-scored module score compresses family-level expression into a single interpretable metric.
@@ -323,7 +324,7 @@
           <p class="eyebrow">References</p>
           <h2>Methods and resource citations</h2>
           <ul class="reference-list">
-            <li>Collado-Torres L, Nellore A, Kammers K, et al. Reproducible RNA-seq analysis using recount2. Nature Biotechnology. 2017.</li>
+            <li>Wilks C, Zheng SC, Chen FY, et al. recount3: summaries and queries for large-scale RNA-seq expression and splicing. Genome Biology. 2021.</li>
             <li>Love MI, Huber W, Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. Genome Biology. 2014.</li>
             <li>Yu G, Wang LG, Han Y, He QY. clusterProfiler: an R package for comparing biological themes among gene clusters. OMICS. 2012.</li>
             <li>Project files: analysis pipeline, outputs, dashboard, and this presentation are all included in the MCMExplorer repository.</li>

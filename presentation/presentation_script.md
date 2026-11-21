@@ -36,9 +36,9 @@ Finally, I exported all results into a static dashboard and presentation-ready o
 
 ## Slide 4 - Dataset
 
-For this analysis, the final phenotype-filtered cohort contained **617 samples total**.
+For this analysis, the final phenotype-filtered cohort contained **605 samples total**, one per patient and tissue type.
 
-That included **545 tumor samples** and **72 normal samples** from **TCGA-KIRC**.
+That included **533 tumor samples** and **72 normal samples** from **TCGA-KIRC**. Every normal sample has a tumor sample from the same patient, so the differential expression test compares the **72 matched pairs** within each patient.
 
 Only samples with clear tumor or normal labels were retained. That filtering step matters because ambiguous metadata can easily introduce noise or misclassification into the model.
 
@@ -62,14 +62,14 @@ The main result here is that the family is **not uniformly dysregulated**, but s
 
 The strongest positive signals are:
 
-- **MCM5**, with a log2 fold change of about **1.13**
-- **MCM7**, with a log2 fold change of about **1.00**
-- **MCM2**, with a log2 fold change of about **0.70**
+- **MCM5**, with a log2 fold change of about **1.09**
+- **MCM7**, with a log2 fold change of about **0.92**
+- **MCM2**, with a log2 fold change of about **0.61**
 - **MCM6**, with a log2 fold change of about **0.48**
 
 All four of those are statistically significant after multiple-testing correction.
 
-In contrast, **MCM3** and **MCM4** were not significant in this cohort.
+In contrast, **MCM3** was unchanged and **MCM4** was modestly but significantly lower in tumor, with a log2 fold change of about **-0.31**.
 
 That is an important nuance, because it suggests that while the replication machinery is involved, the family does not behave as a perfectly uniform block in this tumor type.
 
@@ -81,7 +81,7 @@ The lollipop format emphasizes both **effect size** and **uncertainty**, because
 
 Here, we can immediately see that **MCM5** and **MCM7** have the largest tumor-associated increases, while **MCM2** and **MCM6** are more moderate but still clearly positive.
 
-Meanwhile, **MCM3** and **MCM4** stay close to zero and do not show the same strength of evidence.
+Meanwhile, **MCM3** sits at zero and **MCM4** dips slightly below it.
 
 So this slide reinforces the same conclusion as the volcano plot, but in a cleaner family-specific format.
 
@@ -97,7 +97,7 @@ Some of the strongest pairwise changes involve **MCM6**, especially:
 - **MCM6 versus MCM3**
 - **MCM6 versus MCM2**
 
-These pairs had especially small p-values in the Fisher z-test comparison.
+These pairs had especially small p-values in the Fisher z-test comparison, and they stay significant after correcting for testing all 15 pairs. In the other direction, **MCM2 and MCM7** are more tightly correlated in normal tissue than in tumor.
 
 So the takeaway is that tumor-associated change is not just about higher or lower expression. The **network structure of the family is also remodeled**, and MCM6 appears especially important in those shifts.
 
@@ -111,7 +111,7 @@ This gives a single number that captures whether a sample has relatively high or
 
 The result is that tumors have a clearly higher module score than normal samples.
 
-The **normal median** is about **negative 0.497**, while the **tumor median** is about **0.034**, and the Wilcoxon p-value is **1.49 times 10 to the minus 10**.
+The **normal median** is about **negative 0.504**, while the **tumor median** is about **0.031**, and the Wilcoxon p-value is **1.2 times 10 to the minus 10**. Comparing each patient's tumor with their own normal tissue gives the same answer, with a paired p-value of **1.7 times 10 to the minus 9**.
 
 So even though not every individual MCM gene is significant, the family as a coordinated module is clearly shifted upward in tumor samples.
 

@@ -271,7 +271,7 @@ add_table(slide, Inches(7.3), Inches(1.8), Inches(5.2), Inches(2.7),
           ["Gene", "log2FC", "padj"], table_rows, font_size=13)
 add_panel(slide, Inches(7.3), Inches(4.9), Inches(5.2), Inches(1.2))
 add_textbox(slide, Inches(7.55), Inches(5.15), Inches(4.7), Inches(0.7),
-            "MCM5, MCM7, MCM2, and MCM6 are significantly upregulated in tumor, whereas MCM3 and MCM4 are not significant in this cohort.",
+            "MCM5, MCM7, MCM2, and MCM6 are significantly upregulated in tumor, MCM4 is modestly but significantly lower, and MCM3 is unchanged.",
             font_size=15, color=TEXT)
 
 slide = new_slide()
@@ -299,6 +299,7 @@ summary_lines = [
     f"Normal median: {fmt(module_summary[0]['median_module_score'], 3)}",
     f"Tumor median: {fmt(module_summary[1]['median_module_score'], 3)}",
     f"Wilcoxon p-value: {fmt(module_summary[0]['wilcoxon_p_value'], 2)}",
+    f"Paired p ({module_summary[0]['n_pairs']} pairs): {fmt(module_summary[0]['paired_wilcoxon_p_value'], 2)}",
 ]
 add_bullets(slide, Inches(8.0), Inches(2.7), Inches(3.3), Inches(1.5), summary_lines, font_size=16)
 add_textbox(slide, Inches(7.95), Inches(4.35), Inches(3.4), Inches(0.9),
@@ -364,7 +365,7 @@ add_bullets(slide, Inches(7.75), Inches(2.7), Inches(3.4), Inches(1.5), [
 slide = new_slide()
 add_title(slide, "References", "Methods and resource citations")
 add_bullets(slide, Inches(0.85), Inches(1.7), Inches(11.3), Inches(4.8), [
-    "Collado-Torres L, Nellore A, Kammers K, et al. Reproducible RNA-seq analysis using recount2. Nature Biotechnology. 2017.",
+    "Wilks C, Zheng SC, Chen FY, et al. recount3: summaries and queries for large-scale RNA-seq expression and splicing. Genome Biology. 2021.",
     "Love MI, Huber W, Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. Genome Biology. 2014.",
     "Yu G, Wang LG, Han Y, He QY. clusterProfiler: an R package for comparing biological themes among gene clusters. OMICS. 2012.",
     "All code, outputs, dashboard assets, and this presentation are included in the MCMExplorer project.",
