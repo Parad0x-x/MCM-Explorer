@@ -90,6 +90,8 @@ extract_recount_metadata <- function(se_obj) {
         str_detect(str_to_lower(sample_type_raw), "primary tumor|tumou?r|metastatic") ~ "Tumor",
         TRUE ~ NA_character_
       ),
+      barcode = coalesce(get_md_col("tcga.tcga_barcode"), sample_id),
+      patient_id = coalesce(get_md_col("tcga.gdc_cases.submitter_id"), substr(barcode, 1, 12)),
       sex = coalesce(
         get_md_col("tcga.gdc_cases.demographic.gender"),
         get_md_col("tcga.cgc_case_gender"),
@@ -161,12 +163,24 @@ if (nrow(project_info) == 0) {
   stop("Could not locate the requested TCGA project in recount3.")
 }
 
-rse_gene <- recount3::create_rse(project_info)
-assay_names <- SummarizedExperiment::assayNames(rse_gene)
-counts_assay <- if ("raw_counts" %in% assay_names) "raw_counts" else assay_names[1]
+# Cache the multi-GB download so reruns do not fetch it again (data/ is gitignored).
+rse_cache <- file.path(data_dir, paste0("rse_gene_", recount3_project, ".rds"))
+if (file.exists(rse_cache)) {
+  rse_gene <- readRDS(rse_cache)
+} else {
+  rse_gene <- recount3::create_rse(project_info)
+  saveRDS(rse_gene, rse_cache)
+}
 
+# Statistical rationale:
+# TCGA contains repeat aliquots of the same patient's tissue (and a few aliquots
+# sequenced twice). Keeping them would count one patient as several independent
+# samples, so we keep one sample per patient and phenotype, preferring the
+# lowest barcode (vial A / first portion).
 metadata <- extract_recount_metadata(rse_gene) |>
   filter(!is.na(phenotype)) |>
+  arrange(patient_id, phenotype, barcode) |>
+  distinct(patient_id, phenotype, .keep_all = TRUE) |>
   mutate(
     phenotype = factor(phenotype, levels = c("Normal", "Tumor")),
     sex = factor(if_else(is.na(sex) | sex == "", "Unknown", sex)),
@@ -175,7 +189,15 @@ metadata <- extract_recount_metadata(rse_gene) |>
 
 rse_gene <- rse_gene[, metadata$sample_id]
 
-counts_mat <- assay(rse_gene, counts_assay)
+# Patients with both a tumor and a normal sample (after de-duplication).
+paired_patients <- metadata |>
+  count(patient_id) |>
+  filter(n == 2) |>
+  pull(patient_id)
+
+# recount3 stores base-pair coverage, not read counts; DESeq2 needs read counts.
+# compute_read_counts() divides by each sample's average mapped read length.
+counts_mat <- recount3::compute_read_counts(rse_gene, round = TRUE)
 gene_info <- as.data.frame(rowData(rse_gene))
 get_gene_col <- function(name) {
   if (name %in% colnames(gene_info)) gene_info[[name]] else rep(NA_character_, nrow(gene_info))
@@ -189,23 +211,19 @@ rownames(counts_mat) <- make.unique(gene_symbols)
 
 # Biological rationale:
 # Genes with negligible counts across the cohort typically represent technical
-# noise rather than stable transcriptional programs, so we require a modest
-# cohort-level count floor before normalization and modeling.
-keep_genes <- rowSums(counts_mat >= 1) >= 10 | rowSums(counts_mat) >= 10
+# noise rather than stable transcriptional programs. Following the DESeq2
+# vignette, a gene must reach 10 reads in at least as many samples as the
+# smallest group (the normals).
+smallest_group <- min(table(metadata$phenotype))
+keep_genes <- rowSums(counts_mat >= 10) >= smallest_group
 counts_filt <- counts_mat[keep_genes, ]
 
+# This all-sample object feeds VST, QC, co-expression and the module score.
 dds <- DESeqDataSetFromMatrix(
-  countData = round(counts_filt),
+  countData = counts_filt,
   colData = metadata,
   design = ~ phenotype
 )
-
-# Biological rationale:
-# Potential batch effects can masquerade as tumor-normal differences. We add
-# a batch term only when the metadata contains a non-trivial batch variable.
-if (n_distinct(metadata$batch) > 1 && sum(metadata$batch != "Unknown") > 1) {
-  design(dds) <- ~ batch + phenotype
-}
 
 dds <- estimateSizeFactors(dds)
 norm_counts <- counts(dds, normalized = TRUE)
@@ -229,14 +247,30 @@ qc_summary <- tibble(
   n_samples = ncol(vst_mat),
   n_tumor = sum(metadata$phenotype == "Tumor"),
   n_normal = sum(metadata$phenotype == "Normal"),
+  n_patients = n_distinct(metadata$patient_id),
+  n_pairs = length(paired_patients),
   possible_outliers = if (length(outlier_ids)) paste(unique(outlier_ids), collapse = "; ") else "None detected"
 )
 
 write_csv(metadata, file.path(output_dir, "metadata.csv"))
 write_csv(qc_summary, file.path(output_dir, "dataset_summary.csv"))
 
-dds <- DESeq(dds)
-res <- results(dds, contrast = c("phenotype", "Tumor", "Normal")) |>
+# Statistical rationale:
+# Every normal sample has a tumor sample from the same patient. Testing within
+# patients (~ patient_id + phenotype) removes between-patient variation and
+# absorbs case-level batch, which is otherwise partly confounded with
+# phenotype (normals come from only a few batches).
+paired_md <- metadata |>
+  filter(patient_id %in% paired_patients) |>
+  mutate(patient_id = factor(patient_id))
+
+dds_paired <- DESeqDataSetFromMatrix(
+  countData = counts_filt[, paired_md$sample_id],
+  colData = paired_md,
+  design = ~ patient_id + phenotype
+)
+dds_paired <- DESeq(dds_paired)
+res <- results(dds_paired, contrast = c("phenotype", "Tumor", "Normal")) |>
   as.data.frame() |>
   rownames_to_column("gene") |>
   as_tibble() |>
@@ -249,6 +283,7 @@ volcano_plot <- res |>
     neg_log10_padj = -log10(padj),
     highlight = if_else(is_mcm, "MCM2-7", "Background")
   ) |>
+  arrange(is_mcm) |>  # draw MCM points last so the background does not hide them
   ggplot(aes(log2FoldChange, neg_log10_padj)) +
   geom_point(aes(color = highlight), alpha = 0.6, size = 1.8, na.rm = TRUE) +
   geom_text_repel(
@@ -317,7 +352,8 @@ pairs_tbl <- combn(rownames(mcm_vst), 2, simplify = FALSE) |>
       z_stat = fisher_stats$z_stat,
       p_value = fisher_stats$p_value
     )
-  })
+  }) |>
+  mutate(p_adj = p.adjust(p_value, method = "BH"))  # 15 pairs tested at once
 
 write_csv(pairs_tbl, file.path(output_dir, "fisher_z_results.csv"))
 
@@ -360,6 +396,14 @@ module_scores <- tibble(
   left_join(metadata, by = "sample_id")
 
 module_wilcox <- wilcox.test(module_score ~ phenotype, data = module_scores)
+
+# Within-patient comparison on the matched pairs (signed-rank test).
+paired_scores <- module_scores |>
+  filter(patient_id %in% paired_patients) |>
+  select(patient_id, phenotype, module_score) |>
+  pivot_wider(names_from = phenotype, values_from = module_score)
+module_paired_wilcox <- wilcox.test(paired_scores$Tumor, paired_scores$Normal, paired = TRUE)
+
 module_summary <- module_scores |>
   group_by(phenotype) |>
   summarise(
@@ -367,7 +411,11 @@ module_summary <- module_scores |>
     median_module_score = median(module_score, na.rm = TRUE),
     .groups = "drop"
   ) |>
-  mutate(wilcoxon_p_value = module_wilcox$p.value)
+  mutate(
+    wilcoxon_p_value = module_wilcox$p.value,
+    paired_wilcoxon_p_value = module_paired_wilcox$p.value,
+    n_pairs = nrow(paired_scores)
+  )
 
 write_csv(module_scores, file.path(output_dir, "module_scores.csv"))
 write_csv(module_summary, file.path(output_dir, "module_score_summary.csv"))
@@ -394,6 +442,17 @@ save_plot("mcm_module_score.png", module_plot, width = 6, height = 5)
 sig_genes <- res |>
   filter(!is.na(padj), padj < 0.05, abs(log2FoldChange) > 1)
 
+# Over-representation must be judged against the genes that could have been
+# called significant (expressed and tested), not the whole genome.
+universe_map <- suppressWarnings(
+  bitr(
+    res$gene[!is.na(res$padj)],
+    fromType = "SYMBOL",
+    toType = "ENTREZID",
+    OrgDb = org.Hs.eg.db
+  )
+)
+
 entrez_map <- if (nrow(sig_genes) > 0) {
   suppressWarnings(
     bitr(
@@ -410,6 +469,7 @@ entrez_map <- if (nrow(sig_genes) > 0) {
 go_enrich <- if (nrow(entrez_map) > 0) {
   enrichGO(
     gene = entrez_map$ENTREZID,
+    universe = universe_map$ENTREZID,
     OrgDb = org.Hs.eg.db,
     keyType = "ENTREZID",
     ont = "BP",
@@ -423,6 +483,7 @@ go_enrich <- if (nrow(entrez_map) > 0) {
 kegg_enrich <- if (nrow(entrez_map) > 0) {
   enrichKEGG(
     gene = entrez_map$ENTREZID,
+    universe = universe_map$ENTREZID,
     organism = "hsa",
     pAdjustMethod = "BH"
   )

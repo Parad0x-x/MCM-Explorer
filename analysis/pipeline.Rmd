@@ -15,7 +15,9 @@ knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE)
 # Overview
 
 This report wraps the reproducible `pipeline.R` workflow used for MCM2-MCM7
-analysis in paired tumor-normal TCGA RNA-seq cohorts from recount2.
+analysis of TCGA-KIRC tumor and normal RNA-seq from recount3. Differential
+expression uses the patient-matched tumor-normal pairs; the other analyses use
+one sample per patient and phenotype.
 
 ```{r run-pipeline, eval=params$run_pipeline}
 input_dir <- dirname(normalizePath(knitr::current_input(dir = TRUE)))
